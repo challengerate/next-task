@@ -59,6 +59,11 @@ function log(message: string, data?: unknown) {
   console.log(`[${timestamp}] [sync-podcast-episodes] ${message}`, data || '')
 }
 
+// Helper function to validate RSS item has required fields
+function isValidRSSItem(item: RSSItem): boolean {
+  return !!(item.title && item.guid && item.pubDate && item.link)
+}
+
 export const POST = async (req: NextRequest) => {
   try {
     // Parse request body
@@ -144,7 +149,7 @@ export const POST = async (req: NextRequest) => {
       const rssItem = item as RSSItem
 
       // Validate required fields
-      if (!rssItem.title || !rssItem.guid || !rssItem.pubDate || !rssItem.link) {
+      if (!isValidRSSItem(rssItem)) {
         const errorMsg = `Episode missing required fields: ${rssItem.title || 'Unknown'}`
         log(errorMsg, { item: rssItem })
         errors.push(errorMsg)
@@ -153,7 +158,7 @@ export const POST = async (req: NextRequest) => {
       }
 
       try {
-        // Check if episode already exists
+        // Check if episode already exists - using limit 1 for efficiency
         const existing = await payload.find({
           collection: 'podcast-episodes',
           where: {
@@ -168,10 +173,10 @@ export const POST = async (req: NextRequest) => {
           // Episode already exists, skip
           log(`Episode already exists: ${rssItem.title}`)
           results.push({
-            title: rssItem.title,
-            podigeeGuid: rssItem.guid,
-            pubDate: rssItem.pubDate,
-            link: rssItem.link,
+            title: rssItem.title as string,
+            podigeeGuid: rssItem.guid as string,
+            pubDate: rssItem.pubDate as string,
+            link: rssItem.link as string,
             status: 'skipped',
           })
           skippedCount++
@@ -182,10 +187,10 @@ export const POST = async (req: NextRequest) => {
             await payload.create({
               collection: 'podcast-episodes',
               data: {
-                title: rssItem.title,
-                podigeeGuid: rssItem.guid,
-                pubDate: rssItem.pubDate,
-                link: rssItem.link,
+                title: rssItem.title as string,
+                podigeeGuid: rssItem.guid as string,
+                pubDate: rssItem.pubDate as string,
+                link: rssItem.link as string,
                 description: rssItem.description || '',
               },
             })
@@ -195,10 +200,10 @@ export const POST = async (req: NextRequest) => {
           }
 
           results.push({
-            title: rssItem.title,
-            podigeeGuid: rssItem.guid,
-            pubDate: rssItem.pubDate,
-            link: rssItem.link,
+            title: rssItem.title as string,
+            podigeeGuid: rssItem.guid as string,
+            pubDate: rssItem.pubDate as string,
+            link: rssItem.link as string,
             status: 'inserted',
           })
           newEpisodesCount++
@@ -211,10 +216,10 @@ export const POST = async (req: NextRequest) => {
         failedCount++
 
         results.push({
-          title: rssItem.title,
-          podigeeGuid: rssItem.guid,
-          pubDate: rssItem.pubDate,
-          link: rssItem.link,
+          title: rssItem.title as string,
+          podigeeGuid: rssItem.guid as string,
+          pubDate: rssItem.pubDate as string,
+          link: rssItem.link as string,
           status: 'error',
           error: errorMessage,
         })
