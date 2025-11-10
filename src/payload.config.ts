@@ -12,6 +12,7 @@ import { Media } from './collections/Media'
 import { Seminars } from './collections/Seminars'
 import { Webinars } from './collections/Webinars'
 import { PodcastEpisodes } from './collections/PodcastEpisodes'
+import { syncPodcastEpisodes } from './endpoints/syncPodcastEpisodes'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,4 +38,5 @@ export default buildConfig({
     payloadCloudPlugin(),
     // storage-adapter-placeholder
   ],
+  endpoints: [syncPodcastEpisodes],
 })
